@@ -747,7 +747,7 @@ function frame(now) {
 
   const isPhone = W <= 640;
   const fov = Math.max(680, Math.min(W, H) * 1.18);
-  const cx = W * 0.5, cy = (isPhone && W < H) ? H * 0.39 : H * 0.43;
+  const cx = W * 0.5, cy = (isPhone && W < H) ? H * 0.36 : H * 0.43;
   const dotScale = isPhone ? clamp(Math.min(W, H) / 680, 0.68, 1.0) : 1.0;
   const steer = 1 - Math.pow(0.925, step);
   const cLerp = 1 - Math.pow(0.93, step);

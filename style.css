@@ -197,10 +197,10 @@ input[type=range] {
 
   #panel {
     width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: calc(56px + env(safe-area-inset-bottom));
     padding: 8px 10px;
     gap: 7px;
-    max-height: 70dvh;
+    max-height: 65dvh;
     overflow-y: auto;
   }
 
