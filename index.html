@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Drone Show</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#010206">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,8 +26,9 @@
     <span class="sep"></span>
     <input id="txt" type="text" value="AARZOO" maxlength="48" placeholder="Name (optional under photo)" aria-label="Name to display">
     <label class="btn" tabindex="0">Upload Photo<input id="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden></label>
+    <button type="button" id="btn-opts" aria-expanded="false" aria-controls="row-opts">Options</button>
   </div>
-  <div class="row">
+  <div class="row" id="row-opts">
     <label class="ctrl">Style
       <select id="style">
         <option value="sketch" selected>Portrait Glow</option>

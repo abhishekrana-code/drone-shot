@@ -174,7 +174,9 @@ function buildTextPoints(raw, centerYOffset, maxW, maxH, budget, dotSize) {
   lines.forEach((line, idx) => drawTrackedText(line, cw * 0.5, startY + idx * lh, track));
 
   const d = og.getImageData(0, 0, cw, ch).data;
-  const rawPts = sampleHex(cw, ch, budget, (x, y) => {
+  const effectiveBudget = W < 640 ? Math.min(budget, Math.round(maxW * 3.8)) : budget;
+  const scaledDot = dotSize * clamp(W / 820, 0.56, 1.0);
+  const rawPts = sampleHex(cw, ch, effectiveBudget, (x, y) => {
     const i = (y * cw + x) * 4;
     return (d[i + 3] > 95 && d[i] > 95) ? [255, 214, 166, 0.96] : null;
   }, 5);
@@ -185,7 +187,7 @@ function buildTextPoints(raw, centerYOffset, maxW, maxH, budget, dotSize) {
     centerYOffset + (p[1] - 0.5) * ch * sc,
     0,
     p[2], p[3], p[4], p[5],
-    dotSize
+    scaledDot
   ]);
 }
 
@@ -263,11 +265,11 @@ function computeBgMask(d, edge, iw, ih) {
 function buildPhotoAndNamePoints() {
   const name = $('txt').value.trim();
   if (!photo) {
-    return buildTextPoints(name || 'DRONE SHOW', 0, W * 0.84, H * 0.42, N, 1.45);
+    return buildTextPoints(name || 'DRONE SHOW', 0, W * (W < 640 ? 0.90 : 0.84), H * 0.42, N, 1.45);
   }
 
   const namePts = name
-    ? buildTextPoints(name, H * 0.295, W * 0.48, H * 0.11, Math.round(N * 0.14), 1.15)
+    ? buildTextPoints(name, H * 0.295, W * (W < 640 ? 0.74 : 0.48), H * 0.11, Math.round(N * 0.14), 1.15)
     : [];
   const photoBudget = Math.max(240, N - namePts.length);
 
@@ -417,7 +419,7 @@ function buildPhotoAndNamePoints() {
 
   const maxH = namePts.length ? H * 0.58 : H * 0.68;
   const centerY = namePts.length ? -H * 0.065 : 0;
-  const sc = Math.min((W * 0.78) / iw, maxH / ih);
+  const sc = Math.min((W * (W < 640 ? 0.88 : 0.78)) / iw, maxH / ih);
 
   const photoPts = rawPhoto.map(p => [
     (p[0] - 0.5) * iw * sc,
@@ -527,7 +529,7 @@ function assign(pts, slowBuild) {
 }
 
 function updateSphere(tm) {
-  const R = Math.min(W, H) * 0.34;
+  const R = Math.min(W, H) * (W < 640 ? 0.38 : 0.34);
   const ry = tm * 0.00042;
   const rx = 0.25;
   const cosY = Math.cos(ry), sinY = Math.sin(ry);
@@ -561,7 +563,7 @@ function updateSphere(tm) {
 function spawnFirework() {
   const left = Math.random() < 0.5;
   const cx = left ? rnd(W * 0.05, W * 0.20) : rnd(W * 0.80, W * 0.95);
-  const cy = rnd(H * 0.16, H * 0.66);
+  const cy = W < H ? rnd(H * 0.10, H * 0.42) : rnd(H * 0.16, H * 0.66);
   const hue = [28, 12, 205, 330][Math.floor(Math.random() * 4)];
   for (const ring of [[44, 1.8, 2.3], [26, 0.9, 1.3]]) {
     const [count, sMin, sMax] = ring;
@@ -582,7 +584,7 @@ function spawnFirework() {
 function getNameAndPhotoBudget() {
   const name = $('txt').value.trim();
   const namePts = name
-    ? buildTextPoints(name, H * 0.345, W * 0.56, H * 0.125, Math.round(N * 0.14), 1.35)
+    ? buildTextPoints(name, H * 0.345, W * (W < 640 ? 0.78 : 0.56), H * 0.125, Math.round(N * 0.14), 1.35)
     : [];
   return { name, namePts, photoBudget: Math.max(240, N - namePts.length) };
 }
@@ -743,7 +745,8 @@ function frame(now) {
   }
 
   const fov = Math.max(680, Math.min(W, H) * 1.18);
-  const cx = W * 0.5, cy = H * 0.43;
+  const cx = W * 0.5, cy = W < H ? H * 0.39 : H * 0.43;
+  const dotScale = clamp(Math.min(W, H) / 680, 0.68, 1.0);
   const steer = 1 - Math.pow(0.925, step);
   const cLerp = 1 - Math.pow(0.93, step);
   const baseCruise = mode === 'sphere' ? 4.8 : mode === 'disperse' ? 5.6 : 4.2;
@@ -791,7 +794,7 @@ function frame(now) {
     if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
 
     const alpha = d.a * clamp(pScale * 0.96, 0.34, 1.05);
-    const rad = Math.max(0.65, d.sz * pScale);
+    const rad = Math.max(0.6, d.sz * pScale * dotScale);
     const R = d.r | 0, G = d.g | 0, B = d.b | 0;
     const spd = Math.hypot(d.vx, d.vy, d.vz);
 
@@ -907,6 +910,14 @@ function toggleFullscreen() {
 
 $('btn-ui').onclick = toggleUI;
 $('btn-fs').onclick = toggleFullscreen;
+if (!document.fullscreenEnabled && !document.documentElement.requestFullscreen) {
+  $('btn-fs').style.display = 'none';
+}
+$('btn-opts').onclick = () => {
+  const open = $('panel').classList.toggle('opts-open');
+  $('btn-opts').classList.toggle('on', open);
+  $('btn-opts').setAttribute('aria-expanded', String(open));
+};
 addEventListener('fullscreenchange', () => {
   $('btn-fs').textContent = document.fullscreenElement ? 'Exit Full' : 'Fullscreen';
 });
@@ -918,11 +929,13 @@ addEventListener('keydown', e => {
 });
 
 let idleTimer = null;
-addEventListener('mousemove', () => {
+function wakeControls() {
   document.body.classList.remove('idle');
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => document.body.classList.add('idle'), 2600);
-});
+}
+addEventListener('mousemove', wakeControls);
+addEventListener('pointerdown', wakeControls, { passive: true });
 
 let dragDepth = 0;
 addEventListener('dragenter', e => {

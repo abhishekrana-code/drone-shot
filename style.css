@@ -10,11 +10,15 @@
 
 html, body {
   height: 100%;
+  height: 100dvh;
   margin: 0;
   background: var(--bg);
   color: var(--ui);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 canvas {
@@ -27,8 +31,8 @@ canvas {
 
 #top-actions {
   position: fixed;
-  top: 12px;
-  right: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
   z-index: 25;
   display: flex;
   gap: 6px;
@@ -67,7 +71,7 @@ body.idle #top-actions:hover { opacity: 1; }
 #panel {
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: min(95vw, 820px);
   padding: 9px 14px;
@@ -79,8 +83,13 @@ body.idle #top-actions:hover { opacity: 1; }
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 13px;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: opacity 0.22s ease, transform 0.22s ease;
   z-index: 20;
+}
+
+#btn-opts {
+  display: none;
 }
 
 #panel.hidden {
@@ -157,4 +166,102 @@ input[type=range] {
   min-width: 3.1em;
   color: var(--ui);
   font-variant-numeric: tabular-nums;
+}
+
+@media (hover: none) {
+  button:hover, label.btn:hover, select:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  button.on:hover {
+    background: var(--accent);
+  }
+}
+
+@media (max-width: 640px) {
+  #top-actions button {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  #panel {
+    width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 9px 10px;
+    gap: 8px;
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+
+  .row {
+    width: 100%;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .sep {
+    display: none;
+  }
+
+  .row > button[id="btn-show"],
+  .row > button[data-m] {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  #txt {
+    flex: 1 1 120px;
+    width: auto;
+    min-width: 0;
+    font-size: 16px;
+    padding: 7px 10px;
+  }
+
+  label.btn,
+  #btn-opts {
+    padding: 8px 11px;
+    white-space: nowrap;
+  }
+
+  #btn-opts {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #row-opts {
+    display: none;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  #panel.opts-open #row-opts {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 10px;
+  }
+
+  #row-opts .ctrl {
+    flex: 1 1 46%;
+    justify-content: space-between;
+  }
+
+  #row-opts input[type=range] {
+    flex: 1;
+    min-width: 64px;
+    width: auto;
+  }
+
+  #row-opts select {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  #row-opts .chk {
+    flex: 1 1 44%;
+    min-height: 30px;
+  }
 }
