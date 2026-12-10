@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone Show</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="drop">Drop JPG or PNG photo</div>
+
+<div id="top-actions">
+  <button id="btn-fs" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
+  <button id="btn-ui" type="button" title="Hide Controls (H)">Hide UI</button>
+</div>
+
+<div id="panel">
+  <div class="row">
+    <button type="button" id="btn-show" class="on">Play Show</button>
+    <button type="button" data-m="sphere">Sphere</button>
+    <button type="button" data-m="image">Photo</button>
+    <button type="button" data-m="text">Name</button>
+    <span class="sep"></span>
+    <input id="txt" type="text" value="AARZOO" maxlength="48" placeholder="Name (optional under photo)" aria-label="Name to display">
+    <label class="btn" tabindex="0">Upload Photo<input id="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden></label>
+  </div>
+  <div class="row">
+    <label class="ctrl">Style
+      <select id="style">
+        <option value="sketch" selected>Portrait Glow</option>
+        <option value="color">Full Colour</option>
+        <option value="silhouette">Silhouette</option>
+      </select>
+    </label>
+    <label class="ctrl">Detail <input id="thr" type="range" min="10" max="180" value="72"></label>
+    <label class="ctrl">Drones <input id="count" type="range" min="800" max="4500" step="100" value="3000"> <span id="count-val">3000</span></label>
+    <label class="chk"><input id="rm-bg" type="checkbox" checked> Remove bg</label>
+    <label class="chk"><input id="oval-crop" type="checkbox"> Oval crop</label>
+    <label class="chk"><input id="invert" type="checkbox"> Invert</label>
+    <label class="chk"><input id="fw" type="checkbox" checked> Fireworks</label>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
