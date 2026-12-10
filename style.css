@@ -92,6 +92,10 @@ body.idle #top-actions:hover { opacity: 1; }
   display: none;
 }
 
+.modes {
+  display: contents;
+}
+
 #panel.hidden {
   opacity: 0;
   pointer-events: none;
@@ -178,16 +182,24 @@ input[type=range] {
 }
 
 @media (max-width: 640px) {
+  #top-actions {
+    opacity: 0.9;
+  }
+
+  body.idle #top-actions {
+    opacity: 0.55;
+  }
+
   #top-actions button {
-    padding: 7px 11px;
+    padding: 6px 10px;
     font-size: 12px;
   }
 
   #panel {
     width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
     bottom: max(10px, env(safe-area-inset-bottom));
-    padding: 9px 10px;
-    gap: 8px;
+    padding: 8px 10px;
+    gap: 7px;
     max-height: 70dvh;
     overflow-y: auto;
   }
@@ -202,33 +214,39 @@ input[type=range] {
     display: none;
   }
 
-  .row > button[id="btn-show"],
-  .row > button[data-m] {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 8px 6px;
+  .modes {
+    display: flex;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .modes button {
+    flex: 1 1 auto;
+    font-size: 12px;
+    padding: 7px 6px;
     text-align: center;
     white-space: nowrap;
   }
 
   #txt {
-    flex: 1 1 120px;
+    flex: 1 1 90px;
     width: auto;
     min-width: 0;
+    height: 34px;
     font-size: 16px;
-    padding: 7px 10px;
+    padding: 4px 9px;
   }
 
   label.btn,
   #btn-opts {
-    padding: 8px 11px;
-    white-space: nowrap;
-  }
-
-  #btn-opts {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
+    height: 34px;
+    font-size: 12px;
+    padding: 0 10px;
+    white-space: nowrap;
   }
 
   #row-opts {

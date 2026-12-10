@@ -174,8 +174,9 @@ function buildTextPoints(raw, centerYOffset, maxW, maxH, budget, dotSize) {
   lines.forEach((line, idx) => drawTrackedText(line, cw * 0.5, startY + idx * lh, track));
 
   const d = og.getImageData(0, 0, cw, ch).data;
-  const effectiveBudget = W < 640 ? Math.min(budget, Math.round(maxW * 3.8)) : budget;
-  const scaledDot = dotSize * clamp(W / 820, 0.56, 1.0);
+  const isPhone = W <= 640;
+  const effectiveBudget = isPhone ? Math.min(budget, Math.round(maxW * 3.8)) : budget;
+  const scaledDot = isPhone ? dotSize * clamp(W / 820, 0.56, 1.0) : dotSize;
   const rawPts = sampleHex(cw, ch, effectiveBudget, (x, y) => {
     const i = (y * cw + x) * 4;
     return (d[i + 3] > 95 && d[i] > 95) ? [255, 214, 166, 0.96] : null;
@@ -529,7 +530,7 @@ function assign(pts, slowBuild) {
 }
 
 function updateSphere(tm) {
-  const R = Math.min(W, H) * (W < 640 ? 0.38 : 0.34);
+  const R = Math.min(W, H) * (W <= 640 ? 0.38 : 0.34);
   const ry = tm * 0.00042;
   const rx = 0.25;
   const cosY = Math.cos(ry), sinY = Math.sin(ry);
@@ -563,7 +564,7 @@ function updateSphere(tm) {
 function spawnFirework() {
   const left = Math.random() < 0.5;
   const cx = left ? rnd(W * 0.05, W * 0.20) : rnd(W * 0.80, W * 0.95);
-  const cy = W < H ? rnd(H * 0.10, H * 0.42) : rnd(H * 0.16, H * 0.66);
+  const cy = (W <= 640 && W < H) ? rnd(H * 0.10, H * 0.42) : rnd(H * 0.16, H * 0.66);
   const hue = [28, 12, 205, 330][Math.floor(Math.random() * 4)];
   for (const ring of [[44, 1.8, 2.3], [26, 0.9, 1.3]]) {
     const [count, sMin, sMax] = ring;
@@ -744,9 +745,10 @@ function frame(now) {
     g.fill();
   }
 
+  const isPhone = W <= 640;
   const fov = Math.max(680, Math.min(W, H) * 1.18);
-  const cx = W * 0.5, cy = W < H ? H * 0.39 : H * 0.43;
-  const dotScale = clamp(Math.min(W, H) / 680, 0.68, 1.0);
+  const cx = W * 0.5, cy = (isPhone && W < H) ? H * 0.39 : H * 0.43;
+  const dotScale = isPhone ? clamp(Math.min(W, H) / 680, 0.68, 1.0) : 1.0;
   const steer = 1 - Math.pow(0.925, step);
   const cLerp = 1 - Math.pow(0.93, step);
   const baseCruise = mode === 'sphere' ? 4.8 : mode === 'disperse' ? 5.6 : 4.2;
@@ -794,7 +796,7 @@ function frame(now) {
     if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
 
     const alpha = d.a * clamp(pScale * 0.96, 0.34, 1.05);
-    const rad = Math.max(0.6, d.sz * pScale * dotScale);
+    const rad = Math.max(isPhone ? 0.6 : 0.65, d.sz * pScale * dotScale);
     const R = d.r | 0, G = d.g | 0, B = d.b | 0;
     const spd = Math.hypot(d.vx, d.vy, d.vz);
 
