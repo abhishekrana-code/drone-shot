@@ -29,7 +29,9 @@ An interactive 3D night-sky drone swarm simulator built with HTML5 Canvas, vanil
 ├── style.css         # Dark night-sky styling and glassmorphic UI
 ├── app.js            # 3D-projected Canvas renderer, show sequencer, and JS fallback
 ├── server.py         # Flask server & NumPy/Pillow image-processing API
-└── requirements.txt  # Python dependencies
+├── requirements.txt  # Python dependencies
+├── netlify.toml      # Netlify static publish & /api/* proxy config
+└── render.yaml       # Render Web Service blueprint for server.py
 ```
 
 ## Getting Started
@@ -71,3 +73,21 @@ Multipart form-data parameters:
 | `invert` | `0` | `1` to invert RGB values before processing |
 
 Returns JSON: `{ "aspect": <float>, "points": [[x, y, r, g, b, alpha, size], ...] }` with normalized `[0, 1]` coordinates.
+
+### `GET /api/health`
+
+Returns `{"status": "ok"}` for backend health checks.
+
+## Deployment (Netlify + Render)
+
+1. **Deploy Backend on Render**:
+   - Create a new **Web Service** (or **Blueprint** using `render.yaml`) connected to this GitHub repo.
+   - Build Command: `pip install -r requirements.txt`
+   - Start Command: `gunicorn server:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60`
+   - Health Check Path: `/api/health`
+   - Copy your live Render URL (e.g., `https://drone-shot-api.onrender.com`).
+2. **Point Netlify Proxy to Render**:
+   - Update `YOUR-RENDER-SERVICE.onrender.com` in `netlify.toml` with your Render service URL, then commit and push to `main`.
+3. **Deploy Frontend on Netlify**:
+   - Import this GitHub repo in Netlify (`Publish directory: .`, empty build command).
+   - Requests to `/api/*` will be proxied seamlessly to your Render backend.

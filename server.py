@@ -288,6 +288,11 @@ def index():
     return send_from_directory(str(BASE_DIR), "index.html")
 
 
+@app.route("/api/health")
+def api_health():
+    return jsonify({"status": "ok"})
+
+
 @app.route("/api/process-photo", methods=["POST"])
 def api_process_photo():
     file = request.files.get("file")
