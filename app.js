@@ -729,7 +729,7 @@ function frame(now) {
   g.globalCompositeOperation = 'lighter';
   if ($('fw').checked && now > nextFw) {
     spawnFirework();
-    nextFw = now + rnd(2400, 4600);
+    nextFw = now + rnd(1600, 3200);
   }
   for (let i = fireworks.length - 1; i >= 0; i--) {
     const f = fireworks[i];
